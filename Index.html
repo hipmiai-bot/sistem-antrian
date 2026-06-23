@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+            },
+            colors: {
+              brand: {
+                50: '#eef2ff',
+                100: '#e0e7ff',
+                500: '#6366f1',
+                600: '#4f46e5',
+                700: '#4338ca',
+                900: '#312e81'
+              },
+              signal: '#22d3ee'
+            },
+            boxShadow: {
+              glow: '0 0 0 1px rgba(255,255,255,.14), 0 28px 80px rgba(15,23,42,.18)',
+              lift: '0 24px 60px rgba(15,23,42,.16)'
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        color: #0f172a;
+        background:
+          radial-gradient(circle at 0% 0%, rgba(79, 70, 229, .20), transparent 34rem),
+          radial-gradient(circle at 100% 0%, rgba(34, 211, 238, .18), transparent 30rem),
+          linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      }
+
+      button,
+      select {
+        font: inherit;
+      }
+
+      .page-enter {
+        animation: page-enter .2s ease both;
+      }
+
+      .glass {
+        background: rgba(255, 255, 255, .78);
+        border: 1px solid rgba(255, 255, 255, .72);
+        box-shadow: 0 24px 60px rgba(15, 23, 42, .12);
+        backdrop-filter: blur(20px);
+      }
+
+      .service-card {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+      }
+
+      .service-card::before {
+        content: "";
+        position: absolute;
+        inset: -40% -20% auto auto;
+        width: 240px;
+        height: 240px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .18);
+        z-index: -1;
+      }
+
+      .ticket-pop {
+        animation: ticket-pop .24s ease both;
+      }
+
+      .loading-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: none;
+        place-items: center;
+        padding: 24px;
+        background: rgba(15, 23, 42, .28);
+        backdrop-filter: blur(3px);
+      }
+
+      .loading-overlay.is-active {
+        display: grid;
+      }
+
+      .loading-card {
+        width: min(420px, 100%);
+        border: 1px solid rgba(255, 255, 255, .7);
+        border-radius: 24px;
+        padding: 22px;
+        text-align: center;
+        background: rgba(255, 255, 255, .92);
+        box-shadow: 0 20px 50px rgba(15, 23, 42, .18);
+      }
+
+      .loading-spinner {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto;
+        border-radius: 999px;
+        border: 5px solid #e0e7ff;
+        border-top-color: #4f46e5;
+        border-right-color: #22d3ee;
+        animation: spin .55s linear infinite;
+      }
+
+      .monitor-screen {
+        min-height: 100vh;
+        color: white;
+        background:
+          radial-gradient(circle at 18% 12%, rgba(34, 211, 238, .16), transparent 30rem),
+          radial-gradient(circle at 82% 0%, rgba(79, 70, 229, .28), transparent 34rem),
+          linear-gradient(135deg, #020617 0%, #0f172a 52%, #111827 100%);
+      }
+
+      .monitor-number {
+        font-size: clamp(104px, 14vw, 280px);
+        line-height: .9;
+        letter-spacing: -.045em;
+        white-space: nowrap;
+        text-shadow: 0 18px 58px rgba(34, 211, 238, .24);
+      }
+
+      .monitor-destination {
+        font-size: clamp(38px, 4.5vw, 82px);
+        line-height: 1;
+      }
+
+      .monitor-title {
+        font-size: clamp(22px, 2.2vw, 42px);
+        line-height: 1;
+      }
+
+      .monitor-list-item {
+        font-size: clamp(26px, 2.4vw, 44px);
+      }
+
+      .monitor-video-panel {
+        display: flex;
+        min-height: clamp(360px, 52vh, 680px);
+        flex-direction: column;
+      }
+
+      .monitor-video-frame {
+        flex: 1;
+        min-height: clamp(300px, 45vh, 620px);
+        background: #020617;
+      }
+
+      .monitor-video-frame iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+
+      .monitor-glow {
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, .12),
+          0 28px 80px rgba(0, 0, 0, .32);
+      }
+
+      .monitor-signal {
+        animation: monitor-signal 1.15s ease-in-out infinite;
+      }
+
+      .focus-ring:focus {
+        outline: 4px solid rgba(34, 211, 238, .9);
+        outline-offset: 4px;
+      }
+
+      @keyframes page-enter {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes ticket-pop {
+        from {
+          opacity: 0;
+          transform: translateY(18px) scale(.96);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes monitor-signal {
+        0%, 100% {
+          opacity: .55;
+          transform: scale(.92);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="min-h-screen page-enter"></div>
+    <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-hidden="true">
+      <section class="loading-card">
+        <div class="loading-spinner"></div>
+        <h2 id="loadingTitle" class="mt-6 text-2xl font-black text-slate-950">Memproses data...</h2>
+        <p id="loadingMessage" class="mt-2 font-semibold text-slate-500">Mohon tunggu sebentar.</p>
+      </section>
+    </div>
+
+    <script>
+      let PAGE = 'kiosk';
+      let SLUG = 'bank-demo';
+      let MONITOR_VIDEO_SOURCE = '';
+
+      const state = {
+        tenant: null,
+        services: [],
+        counters: [],
+        monitor: null,
+        current: null,
+        lastSpokenId: '',
+        pollingTimer: null,
+        pollingBusy: false,
+        monitorRendered: false,
+        monitorVideoUrl: '',
+        monitorClockTimer: null,
+        loadingTimer: null,
+        loadingVisible: false
+      };
+
+      const app = document.getElementById('app');
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      const loadingTitle = document.getElementById('loadingTitle');
+      const loadingMessage = document.getElementById('loadingMessage');
+
+      initRoute();
+
+      function sanitizePage(page) {
+        const value = String(page || '').toLowerCase();
+        return ['kiosk', 'operator', 'monitor', 'admin', 'diagnostic'].indexOf(value) >= 0 ? value : 'kiosk';
+      }
+
+      function initRoute() {
+        renderLoading();
+
+        if (window.google && google.script && google.script.url) {
+          google.script.url.getLocation((location) => {
+            const params = location && location.parameter ? location.parameter : {};
+            PAGE = sanitizePage(params.page || 'kiosk');
+            SLUG = String(params.slug || 'bank-demo').trim();
+            MONITOR_VIDEO_SOURCE = String(params.video || params.youtube || '').trim();
+            boot();
+          });
+          return;
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        PAGE = sanitizePage(urlParams.get('page') || 'kiosk');
+        SLUG = (urlParams.get('slug') || 'bank-demo').trim();
+        MONITOR_VIDEO_SOURCE = (urlParams.get('video') || urlParams.get('youtube') || '').trim();
+        boot();
+      }
+
+      function boot() {
+        renderLoading();
+        callServer('getBootstrap', SLUG)
+          .then((data) => {
+            Object.assign(state, data);
+            if (!state.tenant && state.monitor && state.monitor.tenant) {
+              state.tenant = state.monitor.tenant;
+            }
+            syncOperatorCurrent();
+            render();
+            startPolling();
+          })
+          .catch(renderError);
+      }
+
+      function render() {
+        if (PAGE === 'operator') return renderOperator();
+        if (PAGE === 'monitor') return renderMonitor();
+        if (PAGE === 'admin') return renderAdmin();
+        if (PAGE === 'diagnostic') return renderDiagnostic();
+        renderKiosk();
+      }
+
+      function syncOperatorCurrent() {
+        if (PAGE !== 'operator') return;
+        const monitor = state.monitor || { activeCalls: [] };
+        const activeCalls = monitor.activeCalls || [];
+
+        if (state.current) {
+          state.current = activeCalls.find((call) => call.id === state.current.id) || null;
+          return;
+        }
+
+        state.current = activeCalls.length ? activeCalls[0] : null;
+      }
+
+      function renderLoading() {
+        app.className = 'min-h-screen page-enter';
+        app.innerHTML = [
+          '<main class="mx-auto grid min-h-screen max-w-5xl place-items-center px-6">',
+          '<section class="glass w-full rounded-[2rem] p-8 text-center">',
+          '<div class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-3xl bg-indigo-600 text-2xl font-black text-white shadow-lift">Q</div>',
+          '<h1 class="text-3xl font-black tracking-tight text-slate-950">Memuat Q-Vibe</h1>',
+          '<p class="mt-2 text-slate-500">Mengambil konfigurasi antrean...</p>',
+          '</section>',
+          '</main>'
+        ].join('');
+      }
+
+      function renderError(error) {
+        app.className = 'min-h-screen page-enter';
+        app.innerHTML = [
+          '<main class="mx-auto grid min-h-screen max-w-4xl place-items-center px-6">',
+          '<section class="glass w-full rounded-[2rem] p-8">',
+          '<div class="mb-5 inline-flex rounded-2xl bg-red-100 px-4 py-2 text-sm font-black text-red-700">Terjadi kendala</div>',
+          '<h1 class="text-3xl font-black tracking-tight text-slate-950">Aplikasi belum siap</h1>',
+          '<p class="mt-3 rounded-2xl bg-red-50 p-4 font-semibold text-red-700">' + escapeHtml(error.message || error) + '</p>',
+          '<p class="mt-4 text-slate-500">Jika ini pertama kali dibuka, refresh sekali lagi setelah database otomatis dibuat.</p>',
+          '</section>',
+          '</main>'
+        ].join('');
+      }
+
+      function renderTopbar(subtitle, dark) {
+        const shell = dark
+          ? 'mx-4 mt-4 rounded-[1.75rem] border-2 border-cyan-300/60 bg-indigo-950 px-5 py-4 text-white'
+          : 'mx-auto mt-5 flex w-[min(1180px,calc(100%-2rem))] items-center justify-between gap-4 rounded-[1.75rem] bg-indigo-950 px-5 py-4 text-white shadow-lift';
+
+        return [
+          '<header class="' + shell + '">',
+          '<div class="flex items-center gap-4">',
+          '<div class="grid h-14 w-14 place-items-center rounded-2xl bg-cyan-300 text-2xl font-black text-indigo-950">Q</div>',
+          '<div><h1 class="text-xl font-black leading-tight tracking-tight md:text-3xl">' + escapeHtml(getTenantName()) + '</h1>',
+          '<p class="mt-1 text-sm font-bold text-white/70 md:text-base">' + escapeHtml(subtitle) + '</p></div>',
+          '</div>',
+          '<p class="hidden text-right text-sm font-extrabold text-white/80 md:block">' + formatClock(new Date()) + '</p>',
+          '</header>'
+        ].join('');
+      }
+
+      function renderLocalPreviewNotice() {
+        if (!isLocalPreview()) return '';
+
+        return [
+          '<div class="mx-auto mt-4 w-[min(1180px,calc(100%-2rem))] rounded-3xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-lg">',
+          '<p class="text-base font-black">Mode Preview Lokal</p>',
+          '<p class="mt-1 text-sm font-bold">Halaman ini dibuka dari file lokal, jadi data tidak masuk Google Sheets. Untuk sistem antrean asli, buka URL Web App Apps Script yang berakhiran <span class="font-black">/exec?page=kiosk&slug=bank-demo</span>.</p>',
+          '</div>'
+        ].join('');
+      }
+
+      function getTenantName() {
+        const tenant = state.tenant || (state.monitor && state.monitor.tenant) || {};
+        return tenant.companyName || 'Q-Vibe Antrean';
+      }
+
+      function renderKiosk(ticket) {
+        const services = getServicesForUi();
+        app.className = 'min-h-screen page-enter';
+        app.innerHTML = [
+          renderTopbar('Kiosk Pengambilan Nomor', false),
+          renderLocalPreviewNotice(),
+          '<main class="mx-auto w-[min(1180px,100%)] px-4 pb-10 pt-8">',
+          '<section class="mb-8 grid gap-5 md:grid-cols-[1fr_auto] md:items-end">',
+          '<div>',
+          '<span class="inline-flex rounded-full border border-cyan-200 bg-white/80 px-4 py-2 text-sm font-black text-indigo-700 shadow-sm">Layanan Teller</span>',
+          '<h2 class="mt-4 max-w-3xl text-4xl font-black leading-[1.02] tracking-tight text-slate-950 md:text-6xl">' + (ticket ? 'Nomor antrean berhasil dibuat.' : 'Tekan tombol di bawah untuk mengambil nomor.') + '</h2>',
+          '<p class="mt-4 max-w-2xl text-lg font-medium text-slate-500">' + (ticket ? 'Untuk mengambil nomor baru, tekan kartu Ambil Nomor Berikutnya.' : 'Nomor akan dibuat otomatis dan disimpan ke sistem antrean.') + '</p>',
+          '</div>',
+          '<div class="glass rounded-[1.5rem] p-5 text-right"><p class="text-sm font-bold text-slate-500">Halaman</p><p class="text-2xl font-black text-indigo-700">' + (ticket ? 'Tiket Terakhir' : 'Kiosk Ambil Nomor') + '</p></div>',
+          '</section>',
+          '<section class="mx-auto grid max-w-xl gap-5">',
+          services.map((service) => renderServiceButton(service, !!ticket)).join(''),
+          '</section>',
+          ticket ? renderTicket(ticket) : '',
+          '<p id="status" class="mt-5 min-h-6 text-center font-bold text-slate-500"></p>',
+          '</main>'
+        ].join('');
+      }
+
+      function renderServiceButton(service, hasTicket) {
+        return [
+          '<button class="service-card focus-ring min-h-[210px] rounded-[2rem] bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-950 p-7 text-left text-white shadow-lift transition duration-200 hover:-translate-y-1 hover:shadow-2xl" onclick="takeTicket(\'' + service.id + '\')">',
+          '<span class="inline-flex items-center gap-3 rounded-3xl bg-cyan-300 px-5 py-4 text-indigo-950 shadow-lg"><span class="text-sm font-black uppercase tracking-wide">Kode antrean</span><span class="text-3xl font-black">' + escapeHtml(service.prefix) + '</span></span>',
+          '<span class="mt-8 block text-4xl font-black leading-none tracking-tight">' + (hasTicket ? 'Ambil Nomor Berikutnya' : 'Ambil Nomor') + '</span>',
+          '<span class="mt-4 block text-xl font-extrabold text-white/90">Layanan ' + escapeHtml(service.displayName) + '</span>',
+          '<span class="mt-3 block text-base font-bold text-white/70">' + (hasTicket ? 'Tekan kartu ini untuk membuat tiket baru.' : 'Nomor berikutnya akan tampil setelah tombol ditekan.') + '</span>',
+          '</button>'
+        ].join('');
+      }
+
+      function getServicesForUi() {
+        return state.services && state.services.length
+          ? state.services
+          : [{ id: '', prefix: 'A', displayName: 'Teller' }];
+      }
+
+      function getCountersForUi() {
+        return state.counters && state.counters.length
+          ? state.counters
+          : [{ id: '', counterLabel: 'Loket', counterNumber: 1 }];
+      }
+
+      function renderTicket(result) {
+        const printedAt = formatTicketTime(result.printedAt);
+
+        return [
+          '<section class="ticket-pop mx-auto mt-8 max-w-3xl overflow-hidden rounded-[2rem] bg-white shadow-lift">',
+          '<div class="bg-indigo-950 px-6 py-4 text-center text-sm font-black uppercase tracking-[.22em] text-cyan-300">Nomor Antrean Anda</div>',
+          '<div class="p-8 text-center">',
+          '<div class="text-[clamp(72px,16vw,170px)] font-black leading-none tracking-[-.06em] text-indigo-700">' + escapeHtml(result.ticket.queueNumber) + '</div>',
+          '<h3 class="mt-4 text-3xl font-black text-slate-950">' + escapeHtml(result.ticket.serviceName) + '</h3>',
+          '<div class="mt-6 grid gap-3 sm:grid-cols-2">',
+          '<div class="rounded-3xl bg-slate-100 p-4"><p class="text-sm font-bold text-slate-500">Menunggu di depan</p><p class="text-3xl font-black text-slate-950">' + result.waitingAhead + '</p></div>',
+          '<div class="rounded-3xl bg-slate-100 p-4"><p class="text-sm font-bold text-slate-500">Waktu cetak</p><p class="text-2xl font-black text-slate-950">' + escapeHtml(printedAt.time) + '</p><p class="mt-1 text-sm font-bold text-slate-500">' + escapeHtml(printedAt.date) + '</p></div>',
+          '</div>',
+          '</div>',
+          '</section>'
+        ].join('');
+      }
+
+      function takeTicket(serviceId) {
+        setStatus('Membuat nomor antrean...');
+        showLoading('Menyimpan nomor...', 'Sebentar.');
+        callServer('createTicket', SLUG, serviceId)
+          .then((result) => {
+            renderKiosk(result);
+            setStatus('Nomor antrean berhasil dibuat.');
+          })
+          .catch(showStatusError)
+          .finally(hideLoading);
+      }
+
+      function renderOperator() {
+        const counters = getCountersForUi();
+        const services = getServicesForUi();
+        const selectedCounter = localStorage.getItem('qvibe.counter') || (counters[0] && counters[0].id) || '';
+        const selectedService = localStorage.getItem('qvibe.service') || (services[0] && services[0].id) || '';
+        const current = state.current;
+        const monitor = state.monitor || { waiting: [], totals: {} };
+
+        app.className = 'min-h-screen page-enter';
+        app.innerHTML = [
+          renderTopbar('Panel Operator Loket', false),
+          renderLocalPreviewNotice(),
+          '<main class="mx-auto w-[min(1180px,100%)] px-4 pb-10 pt-8">',
+          '<section class="mb-6"><span class="inline-flex rounded-full border border-cyan-200 bg-white/80 px-4 py-2 text-sm font-black text-indigo-700">Operator aktif</span><h2 class="mt-4 text-4xl font-black tracking-tight text-slate-950 md:text-5xl">Kelola Loket 1 Teller.</h2></section>',
+          '<section class="grid gap-6 lg:grid-cols-[360px_1fr]">',
+          '<aside class="glass rounded-[2rem] p-6">',
+          '<label class="mb-2 block text-sm font-black text-slate-500">Loket</label>',
+          '<select id="counterSelect" class="mb-5 w-full rounded-2xl border border-slate-200 bg-white px-4 py-4 font-bold text-slate-950" onchange="saveOperatorPrefs()">',
+          counters.map((counter) => '<option value="' + counter.id + '"' + (counter.id === selectedCounter ? ' selected' : '') + '>' + escapeHtml(counter.counterLabel + ' ' + counter.counterNumber) + '</option>').join(''),
+          '</select>',
+          '<label class="mb-2 block text-sm font-black text-slate-500">Layanan</label>',
+          '<select id="serviceSelect" class="mb-6 w-full rounded-2xl border border-slate-200 bg-white px-4 py-4 font-bold text-slate-950" onchange="saveOperatorPrefs()">',
+          services.map((service) => '<option value="' + service.id + '"' + (service.id === selectedService ? ' selected' : '') + '>' + escapeHtml(service.displayName) + '</option>').join(''),
+          '</select>',
+          '<button class="focus-ring w-full rounded-3xl bg-indigo-600 px-5 py-5 text-lg font-black text-white shadow-lift transition hover:-translate-y-1 hover:bg-indigo-700" onclick="callNext()">' + (current ? 'Selesai & Panggil Berikutnya' : 'Panggil Selanjutnya') + '</button>',
+          renderOperatorWaitingList(monitor),
+          '<p id="status" class="mt-4 min-h-6 font-bold text-slate-500"></p>',
+          '</aside>',
+          '<section class="glass grid min-h-[420px] place-items-center rounded-[2rem] p-8 text-center">',
+          current ? renderCurrentCall(current) : renderEmptyCall(),
+          '</section>',
+          '</section>',
+          '</main>'
+        ].join('');
+      }
+
+      function renderOperatorWaitingList(monitor) {
+        const waiting = monitor.waiting || [];
+        const items = waiting.slice(0, 8).map((queue) => [
+          '<li class="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">',
+          '<span class="text-2xl font-black text-slate-950">' + escapeHtml(queue.queueNumber) + '</span>',
+          '<span class="text-sm font-black text-indigo-700">' + escapeHtml(queue.serviceName || 'Teller') + '</span>',
+          '</li>'
+        ].join('')).join('');
+
+        return [
+          '<section class="mt-6 rounded-3xl bg-slate-100 p-4">',
+          '<div class="mb-3 flex items-center justify-between gap-3">',
+          '<h3 class="font-black text-slate-950">Antrean Menunggu</h3>',
+          '<span class="rounded-2xl bg-indigo-600 px-3 py-1 text-sm font-black text-white">' + escapeHtml(monitor.totals && monitor.totals.waiting !== undefined ? monitor.totals.waiting : waiting.length) + '</span>',
+          '</div>',
+          waiting.length ? '<ul class="grid gap-2">' + items + '</ul>' : '<p class="rounded-2xl bg-white p-4 text-sm font-bold text-slate-500">Belum ada antrean menunggu.</p>',
+          '</section>'
+        ].join('');
+      }
+
+      function renderCurrentCall(current) {
+        return [
+          '<div>',
+          '<p class="font-black uppercase tracking-[.18em] text-indigo-700">Sedang dipanggil</p>',
+          '<strong class="mt-3 block text-[clamp(76px,13vw,170px)] font-black leading-none tracking-[-.06em] text-slate-950">' + escapeHtml(current.queueNumber) + '</strong>',
+          '<h3 class="mt-4 text-3xl font-black text-slate-950">' + escapeHtml(current.serviceName) + '</h3>',
+          '<p class="mt-2 text-xl font-extrabold text-slate-500">' + escapeHtml(current.counterLabel + ' ' + current.counterNumber) + '</p>',
+          '<div class="mt-7 flex flex-wrap justify-center gap-3">',
+          '<button class="focus-ring rounded-2xl bg-amber-300 px-5 py-4 font-black text-slate-950 shadow-lg" onclick="recallCurrent()">Panggil Ulang</button>',
+          '</div>',
+          '<p class="mt-5 text-sm font-bold text-slate-500">Jika layanan sudah selesai, tekan tombol Selesai & Panggil Berikutnya di panel kiri.</p>',
+          '</div>'
+        ].join('');
+      }
+
+      function renderEmptyCall() {
+        return [
+          '<div>',
+          '<div class="mx-auto grid h-24 w-24 place-items-center rounded-[2rem] bg-indigo-100 text-4xl font-black text-indigo-700">Q</div>',
+          '<h3 class="mt-6 text-3xl font-black text-slate-950">Belum ada nomor aktif</h3>',
+          '<p class="mt-2 text-lg font-semibold text-slate-500">Tekan Panggil Selanjutnya untuk mulai melayani.</p>',
+          '</div>'
+        ].join('');
+      }
+
+      function saveOperatorPrefs() {
+        localStorage.setItem('qvibe.counter', document.getElementById('counterSelect').value);
+        localStorage.setItem('qvibe.service', document.getElementById('serviceSelect').value);
+      }
+
+      function callNext() {
+        saveOperatorPrefs();
+        const hasCurrent = !!state.current;
+        setStatus(hasCurrent ? 'Menyelesaikan nomor aktif dan mengambil antrean berikutnya...' : 'Mengambil antrean berikutnya...');
+        showLoading(hasCurrent ? 'Memanggil berikutnya...' : 'Mengambil antrean...', 'Sebentar.');
+        callServer('operatorNext', SLUG, localStorage.getItem('qvibe.counter'), localStorage.getItem('qvibe.service'))
+          .then((result) => {
+            if (!result.current) {
+              state.current = null;
+              state.monitor = result.monitor || state.monitor;
+              renderOperator();
+              setStatus(result.message || 'Tidak ada antrean.');
+              return;
+            }
+            state.current = result.current;
+            state.monitor = result.monitor;
+            renderOperator();
+            speak(result.current.speechText);
+          })
+          .catch(showStatusError)
+          .finally(hideLoading);
+      }
+
+      function recallCurrent() {
+        if (!state.current) return;
+        showLoading('Mengulang panggilan...', 'Sebentar.');
+        callServer('operatorRecall', SLUG, state.current.id, localStorage.getItem('qvibe.counter'))
+          .then((result) => speak(result.current.speechText))
+          .catch(showStatusError)
+          .finally(hideLoading);
+      }
+
+      function closeCurrent(method, message) {
+        if (!state.current) return;
+        showLoading('Memperbarui antrean...', 'Sebentar.');
+        callServer(method, SLUG, state.current.id)
+          .then((result) => {
+            state.current = null;
+            state.monitor = result.monitor;
+            renderOperator();
+            setStatus(message);
+          })
+          .catch(showStatusError)
+          .finally(hideLoading);
+      }
+
+      function renderMonitor() {
+        const monitor = state.monitor || { activeCalls: [], waiting: [], totals: {} };
+        const topCall = monitor.activeCalls[0];
+        const waiting = monitor.waiting || [];
+        const now = new Date();
+        const nowDateText = formatMonitorDate(now);
+        const nowTimeText = formatMonitorTime(now);
+        const monitorSettings = getMonitorSettings(monitor);
+
+        app.className = 'monitor-screen page-enter';
+        app.innerHTML = [
+          renderLocalPreviewNotice(),
+          '<main class="flex min-h-screen flex-col gap-5 p-5">',
+          '<header class="monitor-glow flex items-center justify-between gap-5 rounded-[2rem] border border-white/10 bg-white/[.07] px-7 py-5">',
+          '<div class="flex items-center gap-5">',
+          '<div id="monitorLogoText" class="grid h-16 w-16 place-items-center rounded-2xl bg-cyan-300 text-3xl font-black text-slate-950">' + escapeHtml(monitorSettings.logoText) + '</div>',
+          '<div><h1 id="monitorDisplayName" class="text-[clamp(28px,3vw,52px)] font-black leading-none tracking-tight text-white">' + escapeHtml(monitorSettings.displayName) + '</h1><p id="monitorSubtitle" class="mt-2 text-[clamp(16px,1.4vw,24px)] font-extrabold uppercase tracking-[.2em] text-cyan-200">' + escapeHtml(monitorSettings.subtitle) + '</p></div>',
+          '</div>',
+          '<div class="text-right"><p id="monitorDate" class="text-base font-extrabold uppercase tracking-[.16em] text-white/55">' + escapeHtml(nowDateText) + '</p><p id="monitorTime" class="mt-2 min-w-[14ch] tabular-nums text-[clamp(32px,3vw,58px)] font-black leading-none text-white">' + escapeHtml(nowTimeText) + '</p><p id="monitorRightLabel" class="mt-2 text-base font-bold uppercase tracking-[.18em] text-white/50">' + escapeHtml(monitorSettings.rightLabel) + '</p></div>',
+          '</header>',
+          '<section class="grid flex-1 gap-5 lg:grid-cols-[1.08fr_.92fr]">',
+          '<section class="monitor-glow relative overflow-hidden rounded-[2.25rem] border border-cyan-300/20 bg-white/[.06] p-8 text-center">',
+          '<div class="absolute left-8 top-8 flex items-center gap-3 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-5 py-3 text-cyan-100">',
+          '<span class="monitor-signal h-3 w-3 rounded-full bg-cyan-300"></span>',
+          '<span class="text-sm font-black uppercase tracking-[.2em]">Sedang Dipanggil</span>',
+          '</div>',
+          '<div class="grid min-h-[calc(100vh-250px)] place-items-center pt-16 lg:min-h-[calc(100vh-220px)]">',
+          '<div id="monitorCallContent" class="w-full">',
+          renderMonitorCallContent(topCall),
+          '</div>',
+          '</div>',
+          '</section>',
+          '<aside class="grid gap-5 lg:grid-rows-[minmax(0,1fr)_auto]">',
+          renderMonitorVideo(),
+          '<section class="monitor-glow rounded-[2.25rem] border border-white/10 bg-white/[.07] p-5">',
+          '<div class="mb-5 flex items-center justify-between gap-3">',
+          '<h2 class="monitor-title font-black uppercase tracking-[.16em] text-cyan-200">Berikutnya</h2>',
+          '<span id="monitorWaitingCount" class="rounded-full bg-cyan-300 px-4 py-2 text-xl font-black text-slate-950">' + escapeHtml(monitor.totals.waiting || waiting.length || 0) + '</span>',
+          '</div>',
+          '<div id="monitorWaitingList" class="grid gap-3">',
+          waiting.slice(0, 4).map(renderWaitingItem).join('') || '<p class="rounded-[1.5rem] border border-white/10 bg-white/10 p-6 text-3xl font-black text-white">Belum ada antrean</p>',
+          '</div>',
+          '</section>',
+          '</aside>',
+          '</section>',
+          '</main>'
+        ].join('');
+
+        state.monitorRendered = true;
+        state.monitorVideoUrl = getMonitorVideoUrl();
+        startMonitorClock();
+        announceMonitorCall(topCall);
+      }
+
+      function updateMonitorView() {
+        const monitor = state.monitor || { activeCalls: [], waiting: [], totals: {} };
+        const topCall = monitor.activeCalls[0];
+        const waiting = monitor.waiting || [];
+        const monitorSettings = getMonitorSettings(monitor);
+
+        if (!state.monitorRendered || !document.getElementById('monitorCallContent')) {
+          renderMonitor();
+          return;
+        }
+
+        setText('monitorLogoText', monitorSettings.logoText);
+        setText('monitorDisplayName', monitorSettings.displayName);
+        setText('monitorSubtitle', monitorSettings.subtitle);
+        updateMonitorClock();
+        setText('monitorRightLabel', monitorSettings.rightLabel);
+
+        const callContent = document.getElementById('monitorCallContent');
+        if (callContent) callContent.innerHTML = renderMonitorCallContent(topCall);
+
+        setText('monitorWaitingCount', monitor.totals.waiting || waiting.length || 0);
+        const waitingList = document.getElementById('monitorWaitingList');
+        if (waitingList) {
+          waitingList.innerHTML = waiting.slice(0, 4).map(renderWaitingItem).join('') || '<p class="rounded-[1.5rem] border border-white/10 bg-white/10 p-6 text-3xl font-black text-white">Belum ada antrean</p>';
+        }
+
+        const nextVideoUrl = getMonitorVideoUrl();
+        if (nextVideoUrl !== state.monitorVideoUrl) {
+          state.monitorVideoUrl = nextVideoUrl;
+          updateMonitorVideoFrame(nextVideoUrl);
+        }
+
+        announceMonitorCall(topCall);
+      }
+
+      function startMonitorClock() {
+        if (PAGE !== 'monitor') return;
+        if (state.monitorClockTimer) clearInterval(state.monitorClockTimer);
+        updateMonitorClock();
+        state.monitorClockTimer = setInterval(updateMonitorClock, 1000);
+      }
+
+      function updateMonitorClock() {
+        const now = new Date();
+        setText('monitorDate', formatMonitorDate(now));
+        setText('monitorTime', formatMonitorTime(now));
+      }
+
+      function renderMonitorCallContent(topCall) {
+        return topCall
+          ? '<div class="monitor-number font-black text-white">' + escapeHtml(topCall.queueNumber) + '</div><div class="mt-8 flex flex-wrap justify-center gap-4"><div class="monitor-destination rounded-[1.5rem] bg-cyan-300 px-8 py-5 font-black text-slate-950">' + escapeHtml(topCall.counterLabel + ' ' + topCall.counterNumber) + '</div><div class="monitor-destination rounded-[1.5rem] border border-white/15 bg-white/10 px-8 py-5 font-black text-white">' + escapeHtml(topCall.serviceName) + '</div></div>'
+          : '<div class="monitor-number font-black text-white/70">---</div><div class="mt-8 inline-flex rounded-[1.5rem] bg-cyan-300 px-8 py-5 monitor-destination font-black text-slate-950">Menunggu Panggilan</div>';
+      }
+
+      function announceMonitorCall(topCall) {
+        if (!topCall || topCall.id === state.lastSpokenId) return;
+        state.lastSpokenId = topCall.id;
+        speak(topCall.speechText);
+      }
+
+      function setText(id, value) {
+        const element = document.getElementById(id);
+        const nextValue = value == null ? '' : String(value);
+        if (element && element.textContent !== nextValue) element.textContent = nextValue;
+      }
+
+      function renderWaitingItem(item) {
+        return [
+          '<div class="monitor-list-item flex items-center justify-between gap-4 rounded-[1.5rem] border border-white/10 bg-white/[.09] px-5 py-4 font-black text-white">',
+          '<span class="tracking-tight text-white">' + escapeHtml(item.queueNumber) + '</span>',
+          '<span class="rounded-full bg-cyan-300/15 px-3 py-2 text-right text-base font-black uppercase tracking-[.12em] text-cyan-200">' + escapeHtml(item.serviceName) + '</span>',
+          '</div>'
+        ].join('');
+      }
+
+      function getMonitorSettings(monitor) {
+        const settings = monitor.monitorSettings || {};
+        return {
+          displayName: settings.displayName || getTenantName(),
+          subtitle: settings.subtitle || 'Monitor Antrean',
+          rightLabel: settings.rightLabel || 'Live Display',
+          logoText: settings.logoText || 'Q'
+        };
+      }
+
+      function renderMonitorVideo() {
+        const videoUrl = getMonitorVideoUrl();
+
+        return [
+          '<section class="monitor-video-panel monitor-glow overflow-hidden rounded-[2.25rem] border border-white/10 bg-white/[.07]">',
+          '<div class="px-5 py-4">',
+          '<h2 class="font-black uppercase tracking-[.16em] text-cyan-200">Tayangan</h2>',
+          '</div>',
+          '<div id="monitorVideoFrame" class="monitor-video-frame">',
+          renderMonitorVideoFrame(videoUrl),
+          '</div>',
+          '</section>'
+        ].join('');
+      }
+
+      function updateMonitorVideoFrame(videoUrl) {
+        const frame = document.getElementById('monitorVideoFrame');
+        if (frame) frame.innerHTML = renderMonitorVideoFrame(videoUrl);
+      }
+
+      function renderMonitorVideoFrame(videoUrl) {
+        return videoUrl
+          ? '<iframe src="' + escapeHtml(videoUrl) + '" title="Tayangan ruang tunggu" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
+          : '<div class="grid h-full place-items-center p-6 text-center"><div><p class="text-xl font-black text-white">Video belum dipilih</p><p class="mt-2 text-sm font-bold text-white/55">Tambahkan parameter <span class="text-cyan-200">video=ID_VIDEO</span> pada URL monitor.</p></div></div>';
+      }
+
+      function getMonitorVideoUrl() {
+        const videoIds = getMonitorVideoIds();
+        if (!videoIds.length) return '';
+
+        const firstVideoId = videoIds[0];
+        return 'https://www.youtube.com/embed/' + encodeURIComponent(firstVideoId) +
+          '?autoplay=1&mute=1&loop=1&playlist=' + encodeURIComponent(videoIds.join(',')) +
+          '&controls=1&rel=0';
+      }
+
+      function getMonitorVideoIds() {
+        const urlVideoId = extractYouTubeId(MONITOR_VIDEO_SOURCE);
+        if (urlVideoId) return [urlVideoId];
+
+        const monitor = state.monitor || {};
+        return (monitor.monitorVideos || [])
+          .map((video) => extractYouTubeId(video.youtubeId || video.url))
+          .filter((videoId) => videoId);
+      }
+
+      function extractYouTubeId(value) {
+        const source = String(value || '').trim();
+        if (!source) return '';
+
+        if (/^[a-zA-Z0-9_-]{11}$/.test(source)) {
+          return source;
+        }
+
+        const patterns = [
+          /[?&]v=([a-zA-Z0-9_-]{11})/i,
+          /youtu\.be\/([a-zA-Z0-9_-]{11})/i,
+          /\/embed\/([a-zA-Z0-9_-]{11})/i,
+          /\/shorts\/([a-zA-Z0-9_-]{11})/i,
+          /\/live\/([a-zA-Z0-9_-]{11})/i,
+          /\/v\/([a-zA-Z0-9_-]{11})/i
+        ];
+        for (let index = 0; index < patterns.length; index += 1) {
+          const match = source.match(patterns[index]);
+          if (match) return match[1];
+        }
+
+        return '';
+      }
+
+      function renderStat(label, value) {
+        return '<div class="rounded-3xl bg-white p-5 shadow-sm"><span class="text-sm font-black text-slate-500">' + escapeHtml(label) + '</span><strong class="block text-4xl font-black text-slate-950">' + value + '</strong></div>';
+      }
+
+      function renderAdmin() {
+        const monitor = state.monitor || { totals: {} };
+        const monitorSettings = getMonitorSettings(monitor);
+        const videoList = (monitor.monitorVideos || []).map((video) => video.url || video.youtubeId).join('\n');
+        app.className = 'min-h-screen page-enter';
+        app.innerHTML = [
+          renderTopbar('Admin Antrean', false),
+          renderLocalPreviewNotice(),
+          '<main class="mx-auto w-[min(1180px,100%)] px-4 pb-10 pt-8">',
+          '<section class="mb-6"><span class="inline-flex rounded-full border border-cyan-200 bg-white/80 px-4 py-2 text-sm font-black text-indigo-700">Admin</span><h2 class="mt-4 text-4xl font-black tracking-tight text-slate-950 md:text-5xl">Ringkasan antrean hari ini.</h2></section>',
+          '<section class="glass rounded-[2rem] p-6">',
+          '<div class="grid gap-4 md:grid-cols-3">',
+          renderStat('Menunggu', monitor.totals.waiting || 0),
+          renderStat('Dipanggil', monitor.totals.calling || 0),
+          renderStat('Selesai', monitor.totals.served || 0),
+          '</div>',
+          '<section class="mt-7 rounded-3xl bg-slate-50 p-5">',
+          '<h3 class="text-xl font-black text-slate-950">Teks Header Monitor</h3>',
+          '<p class="mt-1 font-semibold text-slate-500">Ubah nama dan label yang muncul di bagian atas layar monitor.</p>',
+          '<div class="mt-5 grid gap-4 md:grid-cols-2">',
+          renderAdminInput('monitorDisplayName', 'Nama tampilan', monitorSettings.displayName),
+          renderAdminInput('monitorSubtitle', 'Subtitle', monitorSettings.subtitle),
+          renderAdminInput('monitorRightLabel', 'Label kanan', monitorSettings.rightLabel),
+          renderAdminInput('monitorLogoText', 'Teks logo kecil', monitorSettings.logoText),
+          '</div>',
+          '<button class="focus-ring mt-5 rounded-2xl bg-indigo-600 px-5 py-4 font-black text-white shadow-lg" onclick="saveMonitorHeader()">Simpan Header Monitor</button>',
+          '</section>',
+          '<section class="mt-7 rounded-3xl bg-slate-50 p-5">',
+          '<h3 class="text-xl font-black text-slate-950">Tayangan YouTube Monitor</h3>',
+          '<p class="mt-1 font-semibold text-slate-500">Masukkan satu link atau ID video YouTube per baris. Monitor akan memutar daftar ini secara looping dan mute otomatis.</p>',
+          '<textarea id="youtubeList" class="mt-5 min-h-[160px] w-full rounded-2xl border border-slate-200 bg-white p-4 font-semibold text-slate-950 outline-none focus:border-indigo-500" placeholder="https://www.youtube.com/watch?v=VIDEO_ID&#10;https://youtu.be/VIDEO_ID">' + escapeHtml(videoList) + '</textarea>',
+          '<div class="mt-4 flex flex-wrap items-center gap-3">',
+          '<button class="focus-ring rounded-2xl bg-indigo-600 px-5 py-4 font-black text-white shadow-lg" onclick="saveYoutubeList()">Simpan Tayangan</button>',
+          '<p class="text-sm font-bold text-slate-500">Maksimal 20 video. Video pribadi/non-embed mungkin tidak bisa tampil.</p>',
+          '</div>',
+          '<p id="status" class="mt-4 min-h-6 font-bold text-slate-500"></p>',
+          '</section>',
+          '<div class="mt-7 rounded-3xl bg-red-50 p-5">',
+          '<h3 class="text-xl font-black text-red-700">Reset antrean hari ini</h3>',
+          '<p class="mt-1 font-semibold text-red-600/80">Reset hanya menghapus antrean tanggal hari ini untuk tenant ini.</p>',
+          '<button class="focus-ring mt-5 rounded-2xl bg-red-600 px-5 py-4 font-black text-white shadow-lg" onclick="resetQueue()">Reset Antrean Hari Ini</button>',
+          '</div>',
+          '</section>',
+          '</main>'
+        ].join('');
+      }
+
+      function renderAdminInput(id, label, value) {
+        return [
+          '<label class="block">',
+          '<span class="mb-2 block text-sm font-black text-slate-500">' + escapeHtml(label) + '</span>',
+          '<input id="' + id + '" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-4 font-bold text-slate-950 outline-none focus:border-indigo-500" value="' + escapeHtml(value || '') + '">',
+          '</label>'
+        ].join('');
+      }
+
+      function saveMonitorHeader() {
+        const settings = {
+          displayName: document.getElementById('monitorDisplayName').value,
+          subtitle: document.getElementById('monitorSubtitle').value,
+          rightLabel: document.getElementById('monitorRightLabel').value,
+          logoText: document.getElementById('monitorLogoText').value
+        };
+
+        showLoading('Menyimpan header...', 'Sebentar.');
+        callServer('saveMonitorSettings', SLUG, settings)
+          .then((result) => {
+            state.monitor = result.monitor || state.monitor;
+            renderAdmin();
+            setStatus('Header monitor berhasil disimpan.');
+          })
+          .catch(showStatusError)
+          .finally(hideLoading);
+      }
+
+      function saveYoutubeList() {
+        const textarea = document.getElementById('youtubeList');
+        showLoading('Menyimpan tayangan...', 'Sebentar.');
+        callServer('saveMonitorVideos', SLUG, textarea ? textarea.value : '')
+          .then((result) => {
+            state.monitor = result.monitor || state.monitor;
+            renderAdmin();
+            setStatus('Tayangan berhasil disimpan: ' + (result.saved || 0) + ' video.');
+          })
+          .catch(showStatusError)
+          .finally(hideLoading);
+      }
+
+      function resetQueue() {
+        if (!confirm('Reset antrean hari ini?')) return;
+        showLoading('Mereset antrean...', 'Sebentar.');
+        callServer('resetToday', SLUG)
+          .then((result) => {
+            state.monitor = result.monitor;
+            renderAdmin();
+            setStatus('Reset berhasil. Baris dihapus: ' + result.deleted);
+          })
+          .catch(showStatusError)
+          .finally(hideLoading);
+      }
+
+      function renderDiagnostic() {
+        app.className = 'min-h-screen page-enter';
+        app.innerHTML = [
+          renderTopbar('Diagnostic Google Sheets', false),
+          renderLocalPreviewNotice(),
+          '<main class="mx-auto w-[min(980px,100%)] px-4 pb-10 pt-8">',
+          '<section class="glass rounded-[2rem] p-6">',
+          '<h2 class="text-4xl font-black tracking-tight text-slate-950">Cek koneksi Google Sheets</h2>',
+          '<p class="mt-2 font-semibold text-slate-500">Halaman ini mengecek apakah Apps Script bisa membuka dan menulis ke spreadsheet database.</p>',
+          '<div id="diagnosticResult" class="mt-6 rounded-3xl bg-slate-100 p-5 font-bold text-slate-700">Sedang mengecek...</div>',
+          '</section>',
+          '</main>'
+        ].join('');
+
+        showLoading('Mengecek koneksi...', 'Sebentar.');
+        callServer('getSystemHealth', SLUG)
+          .then(renderDiagnosticResult)
+          .catch((error) => {
+            document.getElementById('diagnosticResult').innerHTML =
+              '<p class="text-red-700">Gagal mengecek: ' + escapeHtml(error.message || error) + '</p>';
+          })
+          .finally(hideLoading);
+      }
+
+      function renderDiagnosticResult(result) {
+        const sheetRows = Object.keys(result.sheets || {}).map((name) => {
+          const sheet = result.sheets[name];
+          return '<tr><td class="py-2 pr-4 font-black">' + escapeHtml(name) + '</td><td class="py-2 pr-4">' + (sheet.exists ? 'Ada' : 'Tidak ada') + '</td><td class="py-2">' + sheet.rows + '</td></tr>';
+        }).join('');
+
+        document.getElementById('diagnosticResult').innerHTML = [
+          '<div class="' + (result.ok ? 'text-indigo-700' : 'text-red-700') + ' text-2xl font-black">' + (result.ok ? 'Koneksi OK' : 'Koneksi Bermasalah') + '</div>',
+          result.error ? '<p class="mt-3 rounded-2xl bg-red-50 p-4 text-red-700">' + escapeHtml(result.error) + '</p>' : '',
+          '<div class="mt-5 grid gap-3">',
+          '<p><span class="text-slate-500">Spreadsheet ID:</span><br><span class="break-all font-black">' + escapeHtml(result.spreadsheetId || '-') + '</span></p>',
+          result.spreadsheetUrl ? '<p><a class="font-black text-indigo-700 underline" href="' + escapeHtml(result.spreadsheetUrl) + '" target="_blank">Buka Google Sheet Database</a></p>' : '',
+          '<p><span class="text-slate-500">Tenant:</span> ' + escapeHtml(result.tenant ? result.tenant.companyName + ' (' + result.tenant.slug + ')' : '-') + '</p>',
+          '<div class="grid gap-3 sm:grid-cols-3">',
+          '<div class="rounded-2xl bg-white p-4"><p class="text-sm text-slate-500">Services aktif</p><p class="text-3xl font-black text-slate-950">' + escapeHtml(result.data ? result.data.services : '-') + '</p></div>',
+          '<div class="rounded-2xl bg-white p-4"><p class="text-sm text-slate-500">Counters aktif</p><p class="text-3xl font-black text-slate-950">' + escapeHtml(result.data ? result.data.counters : '-') + '</p></div>',
+          '<div class="rounded-2xl bg-white p-4"><p class="text-sm text-slate-500">Total antrean</p><p class="text-3xl font-black text-slate-950">' + escapeHtml(result.data ? result.data.queues : '-') + '</p></div>',
+          '</div>',
+          renderDiagnosticQueueSummary(result.data && result.data.queueSummary),
+          '<p><span class="text-slate-500">Write test:</span> ' + escapeHtml(result.writeTest && result.writeTest.ok ? 'Berhasil, baris ' + result.writeTest.row + ' di sheet Diagnostics' : '-') + '</p>',
+          '</div>',
+          '<table class="mt-5 w-full text-left"><thead><tr class="text-slate-500"><th class="py-2 pr-4">Sheet</th><th class="py-2 pr-4">Status</th><th class="py-2">Data rows</th></tr></thead><tbody>' + sheetRows + '</tbody></table>',
+          '<p class="mt-5 text-sm text-slate-500">Jika write test berhasil tapi antrean tidak masuk, pastikan kamu mengambil nomor dari URL Web App /exec, bukan file lokal.</p>'
+        ].join('');
+      }
+
+      function renderDiagnosticQueueSummary(summary) {
+        if (!summary) return '';
+
+        return [
+          '<div class="rounded-3xl bg-white p-4">',
+          '<p class="mb-3 font-black text-slate-950">Ringkasan status antrean (' + escapeHtml(summary.today || '-') + ')</p>',
+          '<div class="grid gap-3 sm:grid-cols-4">',
+          '<div><p class="text-sm text-slate-500">Waiting hari ini</p><p class="text-2xl font-black text-indigo-700">' + escapeHtml(summary.todayWaiting) + '</p></div>',
+          '<div><p class="text-sm text-slate-500">Calling hari ini</p><p class="text-2xl font-black text-indigo-700">' + escapeHtml(summary.todayCalling) + '</p></div>',
+          '<div><p class="text-sm text-slate-500">Waiting semua</p><p class="text-2xl font-black text-indigo-700">' + escapeHtml(summary.allWaiting) + '</p></div>',
+          '<div><p class="text-sm text-slate-500">Selesai</p><p class="text-2xl font-black text-indigo-700">' + escapeHtml(summary.allServed || 0) + '</p></div>',
+          '</div>',
+          '</div>'
+        ].join('');
+      }
+
+      function startPolling() {
+        if (state.pollingTimer) clearInterval(state.pollingTimer);
+        if (PAGE !== 'monitor' && PAGE !== 'admin' && PAGE !== 'operator') return;
+
+        state.pollingTimer = setInterval(() => {
+          if (state.pollingBusy) return;
+          state.pollingBusy = true;
+          callServer('getMonitorState', SLUG)
+            .then((monitor) => {
+              state.monitor = monitor;
+              syncOperatorCurrent();
+              if (PAGE === 'monitor') {
+                updateMonitorView();
+              } else {
+                render();
+              }
+            })
+            .catch((error) => console.error(error))
+            .finally(() => {
+              state.pollingBusy = false;
+            });
+        }, PAGE === 'monitor' ? 4000 : 8000);
+      }
+
+      function callServer(methodName) {
+        const args = Array.prototype.slice.call(arguments, 1);
+        if (isLocalPreview()) {
+          return mockServer(methodName, args);
+        }
+
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject);
+          runner[methodName].apply(runner, args);
+        });
+      }
+
+      function isLocalPreview() {
+        return !window.google || !google.script || !google.script.run;
+      }
+
+      function showLoading(title, message) {
+        if (!loadingOverlay) return;
+        loadingTitle.textContent = title || 'Memproses data...';
+        loadingMessage.textContent = message || 'Mohon tunggu sebentar.';
+        clearTimeout(state.loadingTimer);
+        state.loadingVisible = false;
+        loadingOverlay.classList.remove('is-active');
+        loadingOverlay.setAttribute('aria-hidden', 'true');
+        state.loadingTimer = setTimeout(() => {
+          state.loadingVisible = true;
+          loadingOverlay.classList.add('is-active');
+          loadingOverlay.setAttribute('aria-hidden', 'false');
+        }, 450);
+      }
+
+      function hideLoading() {
+        if (!loadingOverlay) return;
+        clearTimeout(state.loadingTimer);
+        state.loadingTimer = null;
+        state.loadingVisible = false;
+        loadingOverlay.classList.remove('is-active');
+        loadingOverlay.setAttribute('aria-hidden', 'true');
+      }
+
+      function mockServer(methodName, args) {
+        const mockKey = 'qvibe.local.preview.single';
+        const tenant = {
+          companyName: 'Bank Demo Makassar',
+          slug: 'bank-demo'
+        };
+        const services = [
+          { id: 'svc-a', prefix: 'A', displayName: 'Teller' }
+        ];
+        const counters = [
+          { id: 'ctr-1', counterLabel: 'Loket', counterNumber: 1 }
+        ];
+        const saved = JSON.parse(localStorage.getItem(mockKey) || '{"sequences":{},"waiting":[],"monitorVideos":[],"monitorSettings":{}}');
+        const previewWaiting = saved.waiting && saved.waiting.length ? saved.waiting : [
+          { queueNumber: 'A-001', serviceName: 'Teller' }
+        ];
+        const monitor = {
+          activeCalls: [{
+            id: 'q-active-preview',
+            queueNumber: 'A-000',
+            serviceName: 'Teller',
+            counterLabel: 'Loket',
+            counterNumber: 1,
+            speechText: 'Nomor antrean A nol nol nol. Silakan menuju Loket satu. Layanan Teller.'
+          }],
+          waiting: previewWaiting,
+          totals: { waiting: previewWaiting.length, calling: 1, served: 0, skipped: 0 },
+          monitorVideos: saved.monitorVideos || [],
+          monitorSettings: saved.monitorSettings || {}
+        };
+
+        if (methodName === 'getBootstrap') {
+          return Promise.resolve({ tenant: tenant, services: services, counters: counters, monitor: monitor });
+        }
+
+        if (methodName === 'createTicket') {
+          const service = services.find((item) => item.id === args[1]) || services[0];
+          const currentSequence = Number(saved.sequences[service.prefix] || 0);
+          const nextSequence = currentSequence + 1;
+          const queueNumber = service.prefix + '-' + String(nextSequence).padStart(3, '0');
+          saved.sequences[service.prefix] = nextSequence;
+          saved.waiting = saved.waiting || [];
+          saved.waiting.push({ queueNumber: queueNumber, serviceName: service.displayName });
+          localStorage.setItem(mockKey, JSON.stringify(saved));
+
+          return Promise.resolve({
+            ticket: { serviceId: service.id, queueNumber: queueNumber, serviceName: service.displayName },
+            waitingAhead: saved.waiting.filter((item) => item.serviceName === service.displayName).length - 1,
+            printedAt: new Date().toLocaleString('id-ID')
+          });
+        }
+
+        if (methodName === 'operatorNext' || methodName === 'operatorRecall') {
+          return Promise.resolve({
+            current: monitor.activeCalls[0],
+            monitor: monitor
+          });
+        }
+
+        if (methodName === 'operatorFinish' || methodName === 'resetToday') {
+          return Promise.resolve({ monitor: monitor, deleted: 0 });
+        }
+
+        if (methodName === 'saveMonitorVideos') {
+          const rawVideoText = String(args[1] || '');
+          saved.monitorVideos = rawVideoText
+            .split(/[\r\n,]+/)
+            .map((line) => line.trim())
+            .filter((line) => line)
+            .map((line, index) => ({ youtubeId: extractYouTubeId(line), url: line, sortOrder: index + 1 }))
+            .filter((video) => video.youtubeId)
+            .slice(0, 20);
+          if (rawVideoText.trim() && !saved.monitorVideos.length) {
+            return Promise.reject(new Error('Tidak ada link YouTube valid. Masukkan link video/shorts/live atau ID video, bukan link playlist/channel.'));
+          }
+          localStorage.setItem(mockKey, JSON.stringify(saved));
+          monitor.monitorVideos = saved.monitorVideos;
+          return Promise.resolve({ saved: saved.monitorVideos.length, monitor: monitor, videos: saved.monitorVideos });
+        }
+
+        if (methodName === 'saveMonitorSettings') {
+          saved.monitorSettings = args[1] || {};
+          localStorage.setItem(mockKey, JSON.stringify(saved));
+          monitor.monitorSettings = saved.monitorSettings;
+          return Promise.resolve({ settings: saved.monitorSettings, monitor: monitor });
+        }
+
+        if (methodName === 'getMonitorState') {
+          return Promise.resolve(monitor);
+        }
+
+        if (methodName === 'getSystemHealth') {
+          return Promise.resolve({
+            ok: false,
+            checkedAt: new Date().toLocaleString('id-ID'),
+            spreadsheetId: '',
+            spreadsheetUrl: '',
+            sheets: {},
+            writeTest: null,
+            tenant: null,
+            error: 'Ini mode preview lokal. Koneksi Google Sheets hanya bisa dicek dari URL Web App Apps Script.'
+          });
+        }
+
+        return Promise.resolve({});
+      }
+
+      function speak(text) {
+        if (!text || !('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'id-ID';
+        utterance.voice = getIndonesianVoice();
+        utterance.rate = 0.86;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function getIndonesianVoice() {
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || !voices.length) return null;
+
+        return voices.find((voice) => /^id(-|_|$)/i.test(voice.lang)) ||
+          voices.find((voice) => /indonesia/i.test(voice.name + ' ' + voice.lang)) ||
+          voices.find((voice) => /id/i.test(voice.lang)) ||
+          null;
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = function() {
+          getIndonesianVoice();
+        };
+      }
+
+      function setStatus(message) {
+        const target = document.getElementById('status');
+        if (target) {
+          target.textContent = message || '';
+          target.classList.remove('text-red-600');
+        }
+      }
+
+      function showStatusError(error) {
+        hideLoading();
+        const target = document.getElementById('status');
+        if (target) {
+          target.textContent = error.message || String(error);
+          target.classList.add('text-red-600');
+        } else {
+          renderError(error);
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function formatClock(date) {
+        return date.toLocaleString('id-ID', {
+          weekday: 'long',
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      }
+
+      function formatMonitorDate(date) {
+        return date.toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'Asia/Makassar'
+        });
+      }
+
+      function formatMonitorTime(date) {
+        return date.toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          timeZone: 'Asia/Makassar'
+        }) + ' WITA';
+      }
+
+      function formatTicketTime(value) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) {
+          return { time: String(value || '-'), date: '' };
+        }
+
+        return {
+          time: date.toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          timeZone: 'Asia/Makassar'
+        }) + ' WITA',
+          date: date.toLocaleDateString('id-ID', {
+            weekday: 'long',
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+            timeZone: 'Asia/Makassar'
+          })
+        };
+      }
+    </script>
+  </body>
+</html>

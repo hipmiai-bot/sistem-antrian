@@ -1,0 +1,5 @@
+# Konfigurasi clasp (berisi scriptId, tidak ikut dipublish)
+.clasp.json
+
+# OS / editor
+.DS_Store
